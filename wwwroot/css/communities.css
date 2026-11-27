@@ -1073,14 +1073,72 @@ body:has(.community-dialog[open]) {
     padding: 0.9rem 0.75rem;
   }
 
-  .communities-header {
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  /* Header and filters share one grid: title, search icon, Create on the top row; sort/filter dropdowns below. */
+  .communities-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.75rem 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .communities-header,
+  .community-filters {
+    display: contents;
+  }
+
+  /* Title on the top row with the icons; the subtitle gets its own full-width row under them. */
+  .communities-header > div:first-child {
+    display: contents;
+  }
+
+  .communities-header .page-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    min-width: 0;
+    font-size: 1.5rem;
+  }
+
+  .communities-header .page-subtitle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  .communities-header > p:empty {
+    display: none;
+  }
+
+  .communities-header > .button {
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 2.5rem;
+    padding-inline: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .filter-search {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* An open search takes the title's place so there is room to type. */
+  .communities-top:has(.filter-search:focus-within, .search-input:not(:placeholder-shown)) .page-title {
+    display: none;
+  }
+
+  .filter-search:focus-within,
+  .filter-search:has(.search-input:not(:placeholder-shown)) {
+    grid-column: 1 / 3;
+    width: 100%;
   }
 
   .filter-selects {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
     width: 100%;
   }
 

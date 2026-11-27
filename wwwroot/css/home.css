@@ -677,10 +677,6 @@ a.primary-button {
   font-size: 1rem;
 }
 
-.hamburger {
-  display: none;
-}
-
 .icon-button {
   display: grid;
   place-items: center;
@@ -1018,34 +1014,90 @@ a.primary-button {
   font-size: 0.75rem;
 }
 
+/* Feed filter (Views/Home/Index.cshtml): "Your feed", then All / Friends / Communities as pill chips, and the
+   tag dropdown as a pill on the right. Same chips and dropdown look as the Events page filters (events.css). */
 .feed-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
-  margin-bottom: 12px;
+  gap: 12px 16px;
+  margin-bottom: 16px;
 }
 
 .feed-tabs {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .feed-tab {
-  padding: 6px 12px;
-  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
   color: var(--color-muted);
   font-size: 0.875rem;
   text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .feed-tab:hover {
+  border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
 .feed-tab.active {
-  border-bottom-color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-selected);
   color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.feed-tag-filter {
+  margin: 0 0 0 auto;
+}
+
+.feed-tag-filter select {
+  min-height: 36px;
+  max-width: 220px;
+  padding: 6px 34px 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 14px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.feed-tag-filter select:hover {
+  border-color: var(--color-accent);
+}
+
+.feed-tag-filter select:focus-visible {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-selected);
+}
+
+/* A tag is picked: tint the dropdown like a selected chip. */
+.feed-tag-filter select.is-active {
+  border-color: var(--color-accent);
+  background-color: var(--color-selected);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
 }
 
 .feed-list {
@@ -2463,4 +2515,356 @@ body:has(.create-dialog[open]) {
 
 .post-show-more[hidden] {
   display: none !important;
+}
+
+/* The whole post card opens the post (post-details.js), so it reads as clickable. */
+.post-card[data-card-link] {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.post-card[data-card-link]:hover {
+  border-color: var(--color-muted);
+  box-shadow: 0 4px 14px rgb(16 29 67 / 8%);
+}
+
+.post-card[data-card-link] .post-title a,
+.post-card[data-card-link] .post-title a:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* Header pieces that only show on small screens. */
+.header-start {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-width: 0;
+}
+
+.nav-toggle,
+.header-search-toggle {
+  display: none;
+}
+
+.nav-backdrop[hidden] {
+  display: none;
+}
+
+/* ===== Phone layout =====
+   Up to 900px: the left nav becomes a slide-out menu behind the header's menu button (nav-drawer.js), and the
+   right column is hidden (the nav already links to Events). Up to 640px: the header search folds into an icon,
+   and the feed runs edge to edge with thin separators instead of floating cards. */
+@media (max-width: 900px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 8px 12px 8px 4px;
+  }
+
+  .nav-toggle {
+    display: grid;
+  }
+
+  .app-shell {
+    display: block;
+    min-height: 0;
+  }
+
+  .shell-right {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  main:has(.home-feed-layout) {
+    max-width: 760px;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 50;
+    inset: 0 auto 0 0;
+    width: min(290px, 85vw);
+    height: 100dvh;
+    padding: 16px 12px;
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+    box-shadow: 0 16px 40px rgb(16 29 67 / 18%);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s ease;
+  }
+
+  body.nav-open .sidebar {
+    transform: none;
+    visibility: visible;
+  }
+
+  body.nav-open {
+    overflow: hidden;
+  }
+
+  .sidebar-links {
+    display: grid;
+    gap: 2px;
+  }
+
+  .sidebar-links a,
+  .sidebar-links button {
+    width: 100%;
+    padding: 8px 16px;
+  }
+
+  .sidebar-communities {
+    display: block;
+  }
+
+  .nav-backdrop {
+    position: fixed;
+    z-index: 40;
+    inset: 0;
+    background: var(--color-overlay);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Header: menu, logo, then icons on one row. Search is one tap away and opens on a second row. */
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 6px 8px 6px 2px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+    font-size: 1.0625rem;
+  }
+
+  .brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 4px;
+  }
+
+  .header-search-toggle {
+    display: grid;
+  }
+
+  .header-search {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  body.search-open .header-search {
+    display: block;
+  }
+
+  .header-auth-actions {
+    gap: 6px;
+  }
+
+  .header-auth-button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+  }
+
+  .profile-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header-popover {
+    inset: 56px 8px auto 8px;
+    width: auto;
+  }
+
+  /* Page column: less padding so content gets the width. */
+  main {
+    padding: 8px 8px 20px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  /* Home: share box and feed run edge to edge. */
+  main:has(.home-feed-layout) {
+    padding: 0 0 20px;
+  }
+
+  .home-section {
+    margin-top: 8px;
+    border-radius: 0;
+    border-inline: 0;
+  }
+
+  .share-box {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 8px 12px;
+  }
+
+  .share-hint {
+    display: none;
+  }
+
+  .share-box-guest {
+    padding: 12px;
+  }
+
+  .share-guest-actions {
+    width: 100%;
+  }
+
+  .share-guest-actions .header-auth-button {
+    flex: 1;
+  }
+
+  .feed.home-section {
+    padding: 0;
+    background: var(--color-transparent);
+    border: 0;
+  }
+
+  /* Filter row: heading and tag dropdown on top, chips on their own line that scrolls sideways. */
+  .feed-heading {
+    gap: 8px 12px;
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .feed-heading h2 {
+    flex: none;
+    font-size: 1.0625rem;
+  }
+
+  .feed-tabs {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .feed-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-tab {
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: 0.8125rem;
+  }
+
+  .feed-tag-filter select {
+    min-height: 32px;
+    max-width: 160px;
+    font-size: 0.8125rem;
+  }
+
+  .feed-list {
+    gap: 0;
+  }
+
+  .feed-list .post-card {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px 2px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .feed-list .post-card[data-card-link]:hover {
+    border-color: var(--color-border);
+    box-shadow: none;
+    background: var(--color-input);
+  }
+
+  .feed-list .post-avatar {
+    display: flex;
+    width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+  }
+
+  .post-card-top,
+  .post-card-top .post-meta {
+    min-height: 32px;
+  }
+
+  .post-card-top {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .post-card-top .post-meta {
+    font-size: 0.75rem;
+  }
+
+  .feed-list .post-author {
+    font-size: 0.875rem;
+  }
+
+  .feed-list .post-title {
+    margin: 6px 0 4px;
+    font-size: 1.0625rem;
+  }
+
+  .feed-list .post-content {
+    font-size: 0.875rem;
+  }
+
+  .post-card-top .post-tags li {
+    padding: 1px 8px;
+    font-size: 0.6875rem;
+  }
+
+  #post-card-photos {
+    max-height: 420px;
+  }
+
+  .post-actions {
+    gap: 4px;
+  }
+
+  .post-action {
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 0.8125rem;
+  }
+
+  .feed-status {
+    padding: 0 12px;
+  }
+
+  .feed .empty-state {
+    min-height: 200px;
+    padding: 16px;
+    background: var(--color-surface);
+  }
 }
