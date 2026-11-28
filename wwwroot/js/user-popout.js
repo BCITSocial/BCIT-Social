@@ -40,6 +40,16 @@
 
         nameEl.textContent = name;
         initialsEl.textContent = initials(name);
+        if (target.dataset.userPhotoUrl) {
+            const image = document.createElement("img");
+            image.alt = "";
+            image.addEventListener("error", () => {
+                console.warn("Could not load profile photo for user", id);
+                if (initialsEl.contains(image)) initialsEl.textContent = initials(name);
+            });
+            image.src = target.dataset.userPhotoUrl;
+            initialsEl.replaceChildren(image);
+        }
         profileLink.href = card.dataset.profileUrl.replace("__id__", encodeURIComponent(id));
 
         const isSelf = id === currentUserId;
