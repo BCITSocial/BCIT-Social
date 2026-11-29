@@ -449,6 +449,8 @@ public class CommunityController : Controller
 
             _context.Posts.Add(post);
             await _context.SaveChangesAsync();
+
+            return RedirectToAction("Post", "Home", new { id = post.Id });
         }
 
         // Back to the community, scrolled to its posts.
