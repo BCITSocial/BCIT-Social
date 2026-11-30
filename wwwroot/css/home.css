@@ -1581,6 +1581,9 @@ a.primary-button {
 
 .comment-actions .link-action {
   padding: 0;
+  font-size: 0.8125rem;
+}
+
 .reply-toggle>summary,
 .replies>summary {
   display: inline-flex;
@@ -1589,6 +1592,13 @@ a.primary-button {
   min-height: 36px;
   color: var(--color-tag-text);
   font-size: 0.8125rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.reply-toggle>summary::-webkit-details-marker,
+.replies>summary::-webkit-details-marker {
+  display: none;
 }
 
 .reply-toggle[hidden],
@@ -1601,12 +1611,7 @@ a.primary-button {
   margin-top: 4px;
 }
 
-.comment-actions .post-icon {
-.reply-toggle>summary::-webkit-details-marker,
-.replies>summary::-webkit-details-marker {
-  display: none;
-}
-
+.comment-actions .post-icon,
 .reply-toggle>summary .post-icon {
   width: 16px;
   height: 16px;
