@@ -1,0 +1,40 @@
+@model IEnumerable<BCIT_Social.Models.PostPhoto>
+@*
+author: Andre Di Lascio
+A post's photos, one at a time. Swipe (or scroll sideways) to move between them, or use the arrows.
+The arrows and the "2 / 5" counter only show when there is more than one photo (photo-carousel.js).
+Set ViewData["CarouselSize"] = "details" for the bigger frame used in post details.
+*@
+@{
+    var photos = Model.OrderBy(photo => photo.DisplayOrder).ToList();
+    var isDetails = ViewData["CarouselSize"] as string == "details";
+}
+@if (photos.Count > 0)
+{
+    <div class="photo-carousel@(isDetails ? " photo-carousel-details" : "")" data-carousel
+         role="group" aria-roledescription="carousel" aria-label="Photos">
+        <div class="photo-carousel-track" data-carousel-track>
+            @for (var i = 0; i < photos.Count; i++)
+            {
+                var photo = photos[i];
+                <div class="photo-carousel-slide" role="group" aria-roledescription="slide"
+                     aria-label="@(i + 1) of @photos.Count">
+                    <img src="@Url.Action("Photo", "Post", new { id = photo.Id })" alt="@photo.OriginalFileName"
+                         loading="lazy" draggable="false" />
+                </div>
+            }
+        </div>
+        @if (photos.Count > 1)
+        {
+            <button class="photo-carousel-arrow photo-carousel-prev" type="button" data-carousel-prev
+                    aria-label="Previous photo" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6" /></svg>
+            </button>
+            <button class="photo-carousel-arrow photo-carousel-next" type="button" data-carousel-next
+                    aria-label="Next photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+            <p class="photo-carousel-count" aria-live="polite"><span data-carousel-index>1</span> / @photos.Count</p>
+        }
+    </div>
+}

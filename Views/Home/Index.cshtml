@@ -55,9 +55,10 @@ else
 
 <div class="home-feed-layout">
     <section class="panel home-section feed" aria-labelledby="feed-heading">
-        @if (signedIn)
-        {
-            <div class="feed-heading">
+        @* Filter row: "Your feed", the All / Friends / Communities chips (members only), and the tag dropdown. *@
+        <div class="feed-heading">
+            @if (signedIn)
+            {
                 <h2 id="feed-heading">Your feed</h2>
 
                 <nav class="feed-tabs" aria-label="Feed filter">
@@ -79,40 +80,42 @@ else
                         Communities
                     </a>
                 </nav>
-            </div>
-        }
-        else
-        {
-            @* "Your feed" is for members. Guests still see posts, so the heading stays for screen readers only. *@
-            <h2 id="feed-heading" class="visually-hidden">Posts</h2>
-        }
-        <form class="feed-tag-filter" asp-controller="Home" asp-action="Index" method="get">
+            }
+            else
+            {
+                @* "Your feed" is for members. Guests still see posts, so the heading stays for screen readers only. *@
+                <h2 id="feed-heading" class="visually-hidden">Posts</h2>
+            }
 
-            <input type="hidden" name="filter" value="@Model.CurrentFilter" />
+            <form class="feed-tag-filter" asp-controller="Home" asp-action="Index" method="get">
 
-            <label for="tagId">Filter by tag:</label>
+                <input type="hidden" name="filter" value="@Model.CurrentFilter" />
 
-            <select id="tagId" name="tagId" onchange="this.form.submit()">
+                <label class="visually-hidden" for="tagId">Filter by tag</label>
 
-                <option value="">All tags</option>
+                <select id="tagId" name="tagId" class="@(Model.CurrentTagId is null ? "" : "is-active")"
+                        onchange="this.form.submit()">
 
-                @foreach (var tag in Model.AvailableTags)
-                {
-                    if (Model.CurrentTagId == tag.Id)
+                    <option value="">All tags</option>
+
+                    @foreach (var tag in Model.AvailableTags)
                     {
-                        <option value="@tag.Id" selected>
-                            @tag.Name
-                        </option>
+                        if (Model.CurrentTagId == tag.Id)
+                        {
+                            <option value="@tag.Id" selected>
+                                @tag.Name
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@tag.Id">
+                                @tag.Name
+                            </option>
+                        }
                     }
-                    else
-                    {
-                        <option value="@tag.Id">
-                            @tag.Name
-                        </option>
-                    }
-                }
-            </select>
-        </form>
+                </select>
+            </form>
+        </div>
         @if (Model.Posts.Count == 0)
         {
             <div class="empty-state">
@@ -122,7 +125,7 @@ else
         else
         {
             <div class="feed-list" id="feed-list" data-feed-url="@Url.Action("Feed", "Home")"
-                 data-has-more="@(Model.HasMore ? "true" : "false") data-filter=" @Model.CurrentFilter"
+                 data-has-more="@(Model.HasMore ? "true" : "false") data-filter="@Model.CurrentFilter"
                  data-tag-id="@(Model.CurrentTagId?.ToString() ?? "")">
                 <partial name="_PostCards" model="Model.Posts" />
             </div>

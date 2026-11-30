@@ -7,7 +7,8 @@
 }
 @foreach (BCIT_Social.ViewModels.PostCardViewModel post in Model)
 {
-    <article class="post-card" data-post-id="@post.Id" data-created-ticks="@post.CreatedAt.Ticks"
+    @* The whole card opens the post (post-details.js). Links, buttons and forms inside keep their own clicks. *@
+    <article class="post-card" data-post-id="@post.Id" data-created-ticks="@post.CreatedAt.Ticks" data-card-link
              aria-labelledby="post-title-@post.Id">
 
         @* The avatar and name open the author's popout: View profile and a quick "Message" box (user-popout.js). *@
@@ -58,7 +59,7 @@
             </div>
 
             <h3 class="post-title" id="post-title-@post.Id">
-                <a asp-controller="Home" asp-action="Post" asp-route-id="@post.Id" data-open-post>
+                <a asp-controller="Home" asp-action="Post" asp-route-id="@post.Id" data-open-post data-card-target>
                     @post.Title
                 </a>
             </h3>
@@ -71,13 +72,8 @@
                 </button>
             </div>
 
-            <div id="post-card-photos" class="post-photo-holder">
-                @foreach (PostPhoto photo in post.Photos.OrderBy(photo => photo.DisplayOrder))
-                {
-                    <img class="post-photo" src="@Url.Action("Photo", "Post", new { id = photo.Id })"
-                         alt="@photo.OriginalFileName" />
-                }
-            </div>
+            @* One photo at a time, with arrows when there are more (_PhotoCarousel, photo-carousel.js). *@
+            <partial name="_PhotoCarousel" model="post.Photos" />
 
             <div class="post-actions">
                 <a class="post-action" asp-controller="Home" asp-action="Post" asp-route-id="@post.Id" data-open-post>
