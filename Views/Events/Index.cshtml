@@ -87,34 +87,35 @@
                     <select name="range" class="@(Model.Range == EventsViewModel.DEFAULTRANGE ? null : "is-active")">
                         @foreach (var (value, label) in EventsViewModel.ranges)
                         {
-                            <option value="@value" selected="@(value == Model.Range)">@EventsText.Pick(text.Ranges, value, label)</option>
-                        }
-                    </select>
-                </label>
-            </div>
-            <label class="events-sort">
-                <span>@text.LabelSort</span>
-                <select name="sort" class="@(Model.Sort == EventsViewModel.DEFAULTSORT ? null : "is-active")">
-                    @foreach (var (value, label) in EventsViewModel.sorts)
+                            <option value="@value" selected="@(value == Model.Range)">@EventsText.Pick(text.Ranges, value,
+                                                                                                                                                        label)</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span class="visually-hidden">@text.LabelSort</span>
+                        <select name="sort">
+                            @foreach (var (value, label) in EventsViewModel.sorts)
+                            {
+                                <option value="@value" selected="@(value == Model.Sort)">@EventsText.Format(text.SortOption,
+                                                                                                                                                                        EventsText.Pick(text.Sorts, value, label))</option>
+                                }
+                            </select>
+                        </label>
+                        <noscript><button class="primary-button" type="submit">@text.Apply</button></noscript>
+                    </form>
+                @* How many events match, and a way back to the defaults once any dropdown is changed. *@
+                <div class="events-results">
+                    @if (Model.Events.Count > 0)
                     {
-                        <option value="@value" selected="@(value == Model.Sort)">@EventsText.Format(text.SortOption, EventsText.Pick(text.Sorts, value, label))</option>
+                        <p>@EventsText.Format(Model.Events.Count == 1 ? text.ResultCountOne : text.ResultCount, Model.Events.Count)</p>
                     }
-                </select>
-            </label>
-            <noscript><button class="primary-button" type="submit">@text.Apply</button></noscript>
-        </form>
-
-        @* How many events match, and a way back to the defaults once any dropdown is changed. *@
-        <div class="events-results">
-            @if (Model.Events.Count > 0)
-            {
-                <p>@EventsText.Format(Model.Events.Count == 1 ? text.ResultCountOne : text.ResultCount, Model.Events.Count)</p>
+                    @if (Model.ActiveFilterCount > 0)
+                    {
+                        <a class="filter-reset" asp-action="Index" asp-all-route-data="@Model.ResetRouteValues()">@text.ResetFilters</a>
+                    }
+                </div>
             }
-            @if (Model.ActiveFilterCount > 0)
-            {
-                <a class="filter-reset" asp-action="Index" asp-all-route-data="@Model.ResetRouteValues()">@text.ResetFilters</a>
-            }
-        </div>
     }
 
     @* The calendar shows RSVP events; Discover shows event cards. *@
