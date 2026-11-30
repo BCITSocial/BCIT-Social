@@ -106,7 +106,7 @@ public class UploadService
             file.Length);
     }
 
-    private static string ValidateImage(
+    internal static string ValidateImage(
         Stream stream,
         string extension,
         string purpose,
@@ -191,7 +191,7 @@ public class UploadService
     * @return The maximum file size in bytes.
     * @throws ArgumentException if the purpose is not recognized.
     */
-    private int GetMaxSizeBytes(String purpose)
+    internal static int GetMaxSizeBytes(String purpose)
     {
         return purpose.ToLowerInvariant() switch
         {
@@ -208,13 +208,13 @@ public class UploadService
     * @param purpose The purpose of the upload (e.g., "profilepicture", "community image", "post image").
     * @return True if the file size is valid for the given purpose, false otherwise.
     */
-    private bool IsValidSize(IFormFile file, String purpose)
+    internal static bool IsValidSize(IFormFile file, String purpose)
     {
         int maxSizeBytes = GetMaxSizeBytes(purpose);
         return file.Length <= maxSizeBytes;
     }
 
-    private static MinimumImageDimensions GetMinimumImageDimensions(String purpose)
+    internal static MinimumImageDimensions GetMinimumImageDimensions(String purpose)
     {
         return purpose.ToLowerInvariant() switch
         {
@@ -257,7 +257,7 @@ public class UploadService
     * @param purpose The purpose of the upload (e.g., "profilepicture", "community image", "post image").
     * @throws ArgumentException if the file is null, empty, has an invalid format, or exceeds the maximum size for the given purpose.
     */
-    private void ValidateFile(IFormFile file, String purpose)
+    internal static void ValidateFile(IFormFile file, String purpose)
     {
         if (file is null || file.Length == 0)
         {
@@ -280,7 +280,7 @@ public class UploadService
     * @param purpose The purpose of the upload (e.g., "profilepicture", "community image", "post image").
     * @return True if the file format is valid for the given purpose, false otherwise.
     */
-    private static bool IsValidFormat(IFormFile file, String purpose)
+    internal static bool IsValidFormat(IFormFile file, String purpose)
     {
         String fileFormat = Path.GetExtension(Path.GetFileName(file.FileName)).ToLowerInvariant();
         String normalizedPurpose = purpose.ToLowerInvariant();
