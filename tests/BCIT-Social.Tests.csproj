@@ -29,6 +29,10 @@
     <Using Include="Microsoft.AspNetCore.Http" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Unit\Database\LocalDb\**\*.cs" />
+  </ItemGroup>
+
   <!--
     Standalone test compilation: explicitly opt in only the ViewModels exercised by tests
     (with Visible="false" so Solution Explorer stays clean) without locking a running BCIT-Social.exe.
