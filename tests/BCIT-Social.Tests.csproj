@@ -30,12 +30,34 @@
   </ItemGroup>
 
   <!--
-    Standalone test compilation: includes the pure ViewModels from the web project in one line
+    Standalone test compilation: explicitly opt in only the ViewModels exercised by tests
     (with Visible="false" so Solution Explorer stays clean) without locking a running BCIT-Social.exe.
+    Using an allowlist instead of a wildcard guarantees that new ViewModels added under ViewModels/
+    (including ones referencing BCIT_Social.Models) never break the test build.
+    When adding unit tests for a new ViewModel, add its <Compile Include="..." /> line here.
   -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <Compile Include="$(WebProjectDir)ViewModels\**\*.cs" Exclude="$(WebProjectDir)ViewModels\ProfilePageViewModel.cs;$(WebProjectDir)ViewModels\HomeViewModel.cs;$(WebProjectDir)ViewModels\CommunityVM\CommunityDetailsViewModel.cs;$(WebProjectDir)ViewModels\CommunityVM\CommunityMembersViewModel.cs;$(WebProjectDir)ViewModels\CommunityVM\CommunitiesLeaveCreatorModel.cs;$(WebProjectDir)ViewModels\ManageEventsViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\AttendeeViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\ChatMessageViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\CommunityVM\CommunityLinkViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\ConversationViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\CreateEventText.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\CreatePostViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\DisplayFormat.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\EventCardViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\EventsContent.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\EventsQuery.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\EventsText.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\EventsViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\FriendSearchResultViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\MessagesContent.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\MessagesViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\PostCardViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\PostDetailsViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\RsvpStatus.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\SendFriendRequestViewModel.cs" Visible="false" />
+    <Compile Include="$(WebProjectDir)ViewModels\SharedMediaViewModel.cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

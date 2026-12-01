@@ -34,9 +34,9 @@ public class DisplayFormatTests
         { Now.AddHours(-23).AddMinutes(-59), "23h ago" },
         { Now.AddHours(-24), "1d ago" },
         { Now.AddDays(-6).AddHours(-23), "6d ago" },
-        { Now.AddDays(-7), "Nov 5" },                              // switches to a calendar date at 7 days
-        { new DateTime(2026, 1, 2, 8, 0, 0, DateTimeKind.Utc), "Jan 2" },
-        { new DateTime(2025, 12, 31, 8, 0, 0, DateTimeKind.Utc), "Dec 31, 2025" }, // previous year shows the year
+        { Now.AddDays(-7), "Nov 5, 4:00 AM" },                              // switches to campus date & time at 7 days (PST = UTC-8)
+        { new DateTime(2026, 1, 2, 8, 0, 0, DateTimeKind.Utc), "Jan 2, 12:00 AM" },
+        { new DateTime(2025, 12, 31, 8, 0, 0, DateTimeKind.Utc), "Dec 31, 2025, 12:00 AM" }, // previous year shows the year
         { Now.AddMinutes(5), "just now" },                         // clock skew: a "future" post must not show a negative age
     };
 

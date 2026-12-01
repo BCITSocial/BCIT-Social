@@ -16,80 +16,91 @@ frontend view for Communities page.
     ViewData["Title"] = text.PageTitle;
     // Labels for _CommunityCard.
     ViewData["CommunitiesText"] = text;
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
+<link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/communities.css" asp-append-version="true" />
 
-<div class="communities-wrapper">
-    @* header *@
-    <div class="communities-header">
-        <div>
-            <h1 class="communities-title">@text.PageTitle</h1>
-            <p class="communities-subtitle">@text.PageSubtitle</p>
+<div class="communities-wrapper page-panel">
+    @* Header and filters. On phones they share one grid: title, search icon, Create on top, dropdowns below (communities.css). *@
+    <div class="communities-top">
+        @* header *@
+        <div class="communities-header">
+            <div>
+                <h1 class="page-title">@text.PageTitle</h1>
+                <p class="page-subtitle">@text.PageSubtitle</p>
+            </div>
+            <p></p>
+            @* Creating a community needs an account, so signed-out visitors don't see the button. *@
+            @if (signedIn && ViewBag.UserCommunityCount < 3)
+            {
+                <button type="button" class="button button-primary"
+                        data-open-modal="create-community-modal">@text.CreateButton</button>
+            }
+            else if (signedIn)
+            {
+                <button type="button" class="button button-primary"
+                        data-open-modal="community-limit-modal">@text.CreateButton</button>
+            }
         </div>
-        <p></p>
-        @if (ViewBag.UserCommunityCount < 3)
-        {
-            <button type="button" class="btn-create" data-open-modal="create-community-modal">@text.CreateButton</button>
-        }
-        else
-        {
-            <button type="button" class="btn-create" onclick='alert("TODO");'>@text.CreateButton</button>
-        }
+
+        @* filter dropdowns, communities.js hides cards that don't match. *@
+        <form id="community-filters" class="community-filters" method="get" role="search" aria-label="@filters.Label">
+            <div class="filter-search">
+                <label for="community-search" class="filter-search-icon" title="@filters.SearchLabel">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="11" cy="11" r="6.5" />
+                        <path d="m16 16 4 4" />
+                    </svg>
+                    <span class="visually-hidden">@filters.SearchLabel</span>
+                </label>
+                <input type="search" id="community-search" class="search-input" autocomplete="off"
+                       placeholder="@filters.SearchPlaceholder" />
+            </div>
+
+            <div class="filter-selects">
+                <label>
+                    <span class="visually-hidden">@filters.TypeLabel</span>
+                    <select class="filter-select" data-filter="topics">
+                        <option value="">@filters.AllTypes</option>
+                        <optgroup label="@filters.CategoriesGroup">
+                            @foreach (var option in options.Categories)
+                            {
+                                <option value="@option">@option</option>
+                            }
+                        </optgroup>
+                        <optgroup label="@filters.TagsGroup">
+                            @foreach (var option in options.Tags)
+                            {
+                                <option value="@option">@option</option>
+                            }
+                        </optgroup>
+                    </select>
+                </label>
+
+                <label>
+                    <span class="visually-hidden">@filters.CampusLabel</span>
+                    <select class="filter-select" data-filter="campus">
+                        <option value="">@filters.AllCampuses</option>
+                        @foreach (var option in options.Campuses)
+                        {
+                            <option value="@option">@option</option>
+                        }
+                    </select>
+                </label>
+
+                <button type="reset" class="filter-clear">@filters.ClearButton</button>
+            </div>
+        </form>
     </div>
-
-    @* search (an icon until hovered/focused) & filter dropdowns. communities.js hides cards that don't match. *@
-    <form id="community-filters" class="community-filters" method="get" role="search" aria-label="@filters.Label">
-        <div class="filter-search">
-            <label for="community-search" class="filter-search-icon" title="@filters.SearchLabel">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-                <span class="visually-hidden">@filters.SearchLabel</span>
-            </label>
-            <input type="search" id="community-search" class="search-input" autocomplete="off"
-                   placeholder="@filters.SearchPlaceholder" />
-        </div>
-
-        <div class="filter-selects">
-            <label>
-                <span class="visually-hidden">@filters.TypeLabel</span>
-                <select class="filter-select" data-filter="topics">
-                    <option value="">@filters.AllTypes</option>
-                    <optgroup label="@filters.CategoriesGroup">
-                        @foreach (var option in options.Categories)
-                        {
-                            <option value="@option">@option</option>
-                        }
-                    </optgroup>
-                    <optgroup label="@filters.TagsGroup">
-                        @foreach (var option in options.Tags)
-                        {
-                            <option value="@option">@option</option>
-                        }
-                    </optgroup>
-                </select>
-            </label>
-
-            <label>
-                <span class="visually-hidden">@filters.CampusLabel</span>
-                <select class="filter-select" data-filter="campus">
-                    <option value="">@filters.AllCampuses</option>
-                    @foreach (var option in options.Campuses)
-                    {
-                        <option value="@option">@option</option>
-                    }
-                </select>
-            </label>
-
-            <button type="reset" class="filter-clear">@filters.ClearButton</button>
-        </div>
-    </form>
 
     @* your communities (joined), all of them *@
     @if (Model.IsSignedIn)
     {
         <section class="community-section" aria-labelledby="your-heading">
             <div class="community-section-header">
-                <h2 id="your-heading" class="community-section-title">
+                <h2 id="your-heading" class="section-title">
                     @text.YourHeading <span id="your-count" class="section-count">@yours.Count</span>
                 </h2>
             </div>
@@ -101,24 +112,24 @@ frontend view for Communities page.
                 }
             </div>
 
-            <p id="your-empty" class="browse-empty" hidden="@(yours.Count > 0)"
-               data-empty-none="@text.YourEmpty" data-empty-filtered="@filters.EmptyMessage">@text.YourEmpty</p>
+            <p id="your-empty" class="browse-empty" hidden="@(yours.Count > 0)" data-empty-none="@text.YourEmpty"
+               data-empty-filtered="@filters.EmptyMessage">@text.YourEmpty</p>
         </section>
     }
 
-    @* browse: 3 cards, then "See all" turns it into pages of 8 with a pager (communities.js) *@
+    @* browse: cards, into pages of 8 with a pager (communities.js) *@
     <section class="community-section" aria-labelledby="browse-heading">
         <div class="community-section-header">
-            <h2 id="browse-heading" class="community-section-title">
+            <h2 id="browse-heading" class="section-title">
                 @text.BrowseHeading <span id="browse-count" class="section-count">@browse.Count</span>
             </h2>
-            <button type="button" id="browse-toggle" class="link-action-btn" aria-expanded="false" aria-controls="browse-page"
-                    data-see-all="@text.SeeAllButton" data-show-less="@text.ShowLessButton"
-                    hidden="@(browse.Count <= text.BrowsePreviewCount)">@text.SeeAllButton</button>
+            <button type="button" id="browse-toggle" class="button-link" aria-expanded="false"
+                    aria-controls="browse-page" data-see-all="@text.SeeAllButton" data-show-less="@text.ShowLessButton"
+                    hidden>@text.SeeAllButton</button>
         </div>
 
-        <div id="browse-page" class="browse-page"
-             data-preview-count="@text.BrowsePreviewCount" data-page-size="@text.BrowsePageSize">
+        <div id="browse-page" class="browse-page" data-preview-count="@browse.Count"
+             data-page-size="@text.BrowsePageSize">
             <div id="browse-grid" class="browse-grid">
                 @foreach (var item in browse)
                 {
@@ -130,13 +141,17 @@ frontend view for Communities page.
                  data-prev="@text.Pager.Previous" data-next="@text.Pager.Next" data-end="@text.Pager.End"></nav>
         </div>
 
-        <p id="browse-empty" class="browse-empty" hidden="@(browse.Count > 0)"
-           data-empty-none="@text.BrowseNone" data-empty-filtered="@filters.EmptyMessage">@text.BrowseNone</p>
+        <p id="browse-empty" class="browse-empty" hidden="@(browse.Count > 0)" data-empty-none="@text.BrowseNone"
+           data-empty-filtered="@filters.EmptyMessage">@text.BrowseNone</p>
     </section>
 </div>
 
-@* pop-ups: create community, and "Are you sure?" for Leave *@
-<partial name="_CreateCommunityModal" model="Model.CreateForm" />
+@* pop-ups: create community (signed-in only), and "Are you sure?" for Leave *@
+@if (signedIn)
+{
+    <partial name="_CreateCommunityModal" model="Model.CreateForm" />
+    <partial name="_CommunityLimitModal" model="text.LimitNotice" />
+}
 <partial name="_ConfirmDialog" />
 
 @section Scripts {
