@@ -27,7 +27,14 @@ jobs:
         run: dotnet build --configuration Release
 
       - name: dotnet publish
-        run: dotnet publish -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+        # Target only the App Service runtime (32-bit Windows). Without -r, SkiaSharp ships native
+        # binaries for ~20 platforms (~590 MB unpacked), which overflows App Service's temp disk on deploy.
+        run: dotnet publish BCIT-Social.csproj -c Release -r win-x86 --self-contained false -o "${{env.DOTNET_ROOT}}/myapp"
+
+      # SkiaSharp's native debug symbols are ~100 MB and not needed in production.
+      - name: Remove native debug symbols
+        shell: pwsh
+        run: Remove-Item "${{env.DOTNET_ROOT}}/myapp/libSkiaSharp.pdb" -ErrorAction SilentlyContinue
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
