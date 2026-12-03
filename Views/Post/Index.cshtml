@@ -74,7 +74,7 @@
                 <td>
                     @foreach (var photo in item.Photos.OrderBy(photo => photo.DisplayOrder))
                     {
-                        <img src="@Url.Action("Photo", "Post", new { id = photo.Id })"
+                        <img loading="lazy" src="@Url.Action("Photo", "Post", new { id = photo.Id })"
                              alt="@photo.OriginalFileName"
                              style="max-width: 100px; height: auto;" />
                     }

@@ -177,7 +177,7 @@
                          aria-labelledby="post-title-@post.Id">
             @if (post.AuthorHasProfilePhoto)
             {
-                <img class="post-avatar" style="border-radius: inherit; object-fit: cover;"
+                <img loading="lazy" class="post-avatar" style="border-radius: inherit; object-fit: cover;"
                      src="@Url.Action(action: "Photo", "Profile", new { id = post.AuthorId })"
                      alt="@($"{@post.AuthorName}'s profile photo")" />
             }

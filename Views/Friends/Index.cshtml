@@ -63,7 +63,7 @@
                                 <a class="friends-person people-result-profile" asp-controller="Profile" asp-action="Details" asp-route-userid="@person.UserId">
                                     @if (person.HasPicture)
                                         {
-                                        <img class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
+                                        <img loading="lazy" class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
                                             src="@Url.Action(action: "Photo", "Profile", new { id = person.UserId })"
                                             alt="@($"{person.DisplayName}'s profile photo")" />
                                         }
@@ -111,7 +111,7 @@
                         <a class="friend-card-profile" asp-controller="Profile" asp-action="Details" asp-route-userid="@friend.UserId">
                             @if (friend.HasPicture)
                             {
-                            <img class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
+                            <img loading="lazy" class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
                                 src="@Url.Action(action: "Photo", "Profile", new { id = friend.UserId })"
                                 alt="@($"{friend.DisplayName}'s profile photo")" />
                             }
@@ -157,7 +157,7 @@
                         <div class="friends-person">
                             @if (request.HasPicture)
                             {
-                            <img class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
+                            <img loading="lazy" class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
                                 src="@Url.Action(action: "Photo", "Profile", new { id = request.RequesterId })"
                                 alt="@($"{request.RequesterDisplayName}'s profile photo")" />
                             }
@@ -201,7 +201,7 @@
                         <a class="friends-person people-result-profile" asp-controller="Profile" asp-action="Details" asp-route-userid="@request.UserId">
                             @if (request.HasPicture)
                             {
-                                <img class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
+                                <img loading="lazy" class="friend-avatar" aria-hidden="true" style="object-fit: cover;"
                                      src="@Url.Action(action: "Photo", "Profile", new { id = request.UserId })"
                                      alt="@($"{request.DisplayName}'s profile photo")" />
                             }

@@ -269,8 +269,14 @@ public class CommunityController : Controller
             return NotFound();
         }
 
-        var image = await _uploadService.DownloadAsync(community.BannerPhotoStorageKey, cancellationToken);
-        return File(image.Content, community.BannerPhotoContentType);
+        if (PhotoCache.BrowserHasCopy(HttpContext, community.BannerPhotoStorageKey, neverChanges: false))
+        {
+            return StatusCode(StatusCodes.Status304NotModified);
+        }
+
+        var image = await _uploadService.DownloadAsync(
+            community.BannerPhotoStorageKey, community.BannerPhotoContentType, "community", cancellationToken);
+        return File(image.Content, image.ContentType);
     }
 
     // GET: COMMUNITY/Edit/5
@@ -385,8 +391,8 @@ public class CommunityController : Controller
         {
             try
             {
-                var download = await container.GetBlobClient(key).DownloadStreamingAsync();
-                return File(download.Value.Content, contentType);
+                var image = await _uploadService.DownloadAsync(key, contentType, "community");
+                return File(image.Content, image.ContentType);
             }
             catch (Azure.RequestFailedException ex) when (ex.Status == StatusCodes.Status404NotFound)
             {
@@ -1627,7 +1633,7 @@ public class CommunityController : Controller
             var container = BannerContainer();
             if (container != null)
             {
-                await container.GetBlobClient(key).DeleteIfExistsAsync();
+                await _uploadService.DeleteAsync(key);
             }
             var path = LocalBannerPath(key);
             if (System.IO.File.Exists(path))

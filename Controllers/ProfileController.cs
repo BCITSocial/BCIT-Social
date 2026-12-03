@@ -508,8 +508,16 @@ public class ProfileController : Controller
             return NotFound();
         }
 
-        var image = await _uploadService.DownloadAsync(profile.ProfilePhotoStorageKey, cancellationToken);
-        return File(image.Content, profile.ProfilePhotoContentType);
+        // URLs with ?v= change after each upload. Others must check for a new photo.
+        if (PhotoCache.BrowserHasCopy(
+                HttpContext, profile.ProfilePhotoStorageKey, neverChanges: Request.Query.ContainsKey("v")))
+        {
+            return StatusCode(StatusCodes.Status304NotModified);
+        }
+
+        var image = await _uploadService.DownloadAsync(
+            profile.ProfilePhotoStorageKey, profile.ProfilePhotoContentType, "profile", cancellationToken);
+        return File(image.Content, image.ContentType);
     }
 
     // GET: PROFILES/Edit/5

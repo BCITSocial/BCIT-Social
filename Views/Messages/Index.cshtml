@@ -18,7 +18,7 @@
         <span class="msg-avatar @size">
             @if (person.PhotoUrl is not null)
             {
-                <img src="@person.PhotoUrl" alt="@person.Name's photo" style= />
+                <img loading="lazy" src="@person.PhotoUrl" alt="@person.Name's photo" style= />
             }
             else if (person.IsGroup)
             {
@@ -351,7 +351,7 @@
                                 <span class="msg-media-thumb">
                                     @if (media.ThumbnailUrl is not null)
                                     {
-                                        <img src="@media.ThumbnailUrl" alt="" />
+                                        <img loading="lazy" src="@media.ThumbnailUrl" alt="" />
                                     }
                                     else
                                     {

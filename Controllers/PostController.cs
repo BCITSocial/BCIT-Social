@@ -61,8 +61,14 @@ public class PostController : Controller
             return NotFound();
         }
 
-        var image = await _uploadService.DownloadAsync(photo.StorageKey, cancellationToken);
-        return File(image.Content, photo.ContentType);
+        if (PhotoCache.BrowserHasCopy(HttpContext, photo.StorageKey, neverChanges: true))
+        {
+            return StatusCode(StatusCodes.Status304NotModified);
+        }
+
+        var image = await _uploadService.DownloadAsync(
+            photo.StorageKey, photo.ContentType, "post", cancellationToken);
+        return File(image.Content, image.ContentType);
     }
 
     // GET: POSTS/Details/5

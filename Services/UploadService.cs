@@ -1,3 +1,4 @@
+using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using SkiaSharp;
@@ -18,6 +19,11 @@ public sealed record UploadedFile(
     string ContentType,
     long FileSizeBytes);
 
+/// <summary>
+/// An image that is ready to send to the browser.
+/// </summary>
+public sealed record StoredImage(Stream Content, string ContentType);
+
 public class UploadService
 {
     // Valid formats for each purpose
@@ -37,16 +43,29 @@ public class UploadService
     private const int COMMUNITY_MIN_IMAGE_WIDTH = 800;
     private const int COMMUNITY_MIN_IMAGE_HEIGHT = 200;
 
+    // Longest side of the small copies that pages show, in pixels.
+    private const int PROFILE_SMALL_SIDE = 400;
+    private const int COMMUNITY_SMALL_SIDE = 1600;
+    private const int POST_SMALL_SIDE = 1280;
+
+    // Small copies are stored next to the originals under this prefix.
+    private const string SMALL_COPY_PREFIX = "small/";
+
+    // Shrinking uses a lot of memory, so only one image is shrunk at a time.
+    private static readonly SemaphoreSlim _shrinkLock = new(1, 1);
 
     private readonly string _containerName;
     private readonly BlobServiceClient _blobServiceClient;
+    private readonly ILogger<UploadService> _logger;
 
     /// <summary>
     /// Description: Initializes the UploadService with Azure Blob Storage configuration.
     /// </summary>
     /// <param name="configuration">The application's configuration.</param>
-    public UploadService(IConfiguration configuration)
+    /// <param name="logger">Logs problems with saving small copies.</param>
+    public UploadService(IConfiguration configuration, ILogger<UploadService> logger)
     {
+        _logger = logger;
         ArgumentNullException.ThrowIfNull(configuration);
         ValidateAzureConfiguration(configuration);
 
@@ -98,6 +117,21 @@ public class UploadService
                 HttpHeaders = new BlobHttpHeaders { ContentType = contentType }
             },
             cancellationToken);
+
+        // Make the small copy now so the first person to see the photo doesn't have to wait for it.
+        // This can't be cancelled, because the caller needs the storage key to delete the original.
+        await _shrinkLock.WaitAsync(CancellationToken.None);
+        try
+        {
+            stream.Position = 0;
+            using var original = new MemoryStream();
+            await stream.CopyToAsync(original, CancellationToken.None);
+            await SaveSmallCopyAsync(storageKey, original.ToArray(), contentType, purpose);
+        }
+        finally
+        {
+            _shrinkLock.Release();
+        }
 
         return new UploadedFile(
             storageKey,
@@ -159,30 +193,113 @@ public class UploadService
             return;
         }
 
-        var blob = _blobServiceClient
-            .GetBlobContainerClient(_containerName)
-            .GetBlobClient(storageKey);
-
-        await blob.DeleteIfExistsAsync(cancellationToken: cancellationToken);
+        var container = _blobServiceClient.GetBlobContainerClient(_containerName);
+        await container.GetBlobClient(storageKey).DeleteIfExistsAsync(cancellationToken: cancellationToken);
+        await container.GetBlobClient(SMALL_COPY_PREFIX + storageKey)
+            .DeleteIfExistsAsync(cancellationToken: cancellationToken);
     }
 
     /// <summary>
-    /// Description: Downloads an image from Blob Storage.
+    /// Description: Downloads the small copy of an image from Blob Storage.
+    /// Images without one yet (uploaded before small copies existed) get it here.
     /// Author: Justin Chik
     /// </summary>
-    /// <param name="storageKey">The key of the blob to download.</param>
+    /// <param name="storageKey">The key of the original image.</param>
+    /// <param name="contentType">The content type of the original image.</param>
+    /// <param name="purpose">The purpose the image was uploaded for, which decides its size.</param>
     /// <param name="cancellationToken">A token that can cancel the download operation.</param>
-    /// <returns>The downloaded image content and properties.</returns>
-    public async Task<BlobDownloadStreamingResult> DownloadAsync(
+    /// <returns>The image to show.</returns>
+    public async Task<StoredImage> DownloadAsync(
         string storageKey,
+        string contentType,
+        string purpose,
         CancellationToken cancellationToken = default)
     {
-        var blob = _blobServiceClient
-            .GetBlobContainerClient(_containerName)
-            .GetBlobClient(storageKey);
+        var smallCopy = await TryDownloadSmallCopyAsync(storageKey, cancellationToken);
+        if (smallCopy != null)
+        {
+            return smallCopy;
+        }
 
-        var response = await blob.DownloadStreamingAsync(cancellationToken: cancellationToken);
-        return response.Value;
+        await _shrinkLock.WaitAsync(cancellationToken);
+        try
+        {
+            // Another request may have made it while this one was waiting.
+            smallCopy = await TryDownloadSmallCopyAsync(storageKey, cancellationToken);
+            if (smallCopy != null)
+            {
+                return smallCopy;
+            }
+
+            var original = await _blobServiceClient
+                .GetBlobContainerClient(_containerName)
+                .GetBlobClient(storageKey)
+                .DownloadContentAsync(cancellationToken);
+            return await SaveSmallCopyAsync(
+                storageKey, original.Value.Content.ToArray(), contentType, purpose);
+        }
+        finally
+        {
+            _shrinkLock.Release();
+        }
+    }
+
+    // Returns null when the image has no small copy yet.
+    private async Task<StoredImage?> TryDownloadSmallCopyAsync(string storageKey, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _blobServiceClient
+                .GetBlobContainerClient(_containerName)
+                .GetBlobClient(SMALL_COPY_PREFIX + storageKey)
+                .DownloadStreamingAsync(cancellationToken: cancellationToken);
+            return new StoredImage(response.Value.Content, response.Value.Details.ContentType);
+        }
+        catch (RequestFailedException exception) when (exception.Status == StatusCodes.Status404NotFound)
+        {
+            return null;
+        }
+    }
+
+    // Shrinks an image and stores the result. Images that can't get smaller are stored as they are,
+    // so they aren't processed again on every request.
+    private async Task<StoredImage> SaveSmallCopyAsync(
+        string storageKey,
+        byte[] original,
+        string contentType,
+        string purpose)
+    {
+        var shrunk = ImageShrinker.Shrink(original, GetSmallSide(purpose));
+        var content = shrunk ?? original;
+        var smallContentType = shrunk == null ? contentType : "image/webp";
+
+        try
+        {
+            await _blobServiceClient
+                .GetBlobContainerClient(_containerName)
+                .GetBlobClient(SMALL_COPY_PREFIX + storageKey)
+                .UploadAsync(
+                    new BinaryData(content),
+                    new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = smallContentType } });
+        }
+        catch (RequestFailedException exception)
+        {
+            // The image can still be shown. The next request tries to save it again.
+            _logger.LogWarning(exception, "Could not save the small copy of image {Key}.", storageKey);
+        }
+
+        return new StoredImage(new MemoryStream(content), smallContentType);
+    }
+
+    private static int GetSmallSide(string purpose)
+    {
+        return purpose.ToLowerInvariant() switch
+        {
+            "profile" => PROFILE_SMALL_SIDE,
+            "community" => COMMUNITY_SMALL_SIDE,
+            "post" => POST_SMALL_SIDE,
+            _ => throw new ArgumentException("Unknown upload purpose.", nameof(purpose)),
+        };
     }
 
     /**
